@@ -19,3 +19,15 @@ COMP_WORDS=(rg --ver)
 COMP_CWORD=1
 _rg
 [[ " ${COMPREPLY[*]} " == *" --version "* ]]
+
+# shellcheck disable=SC1091
+source bash.d/aliases.sh
+test_dir=$(mktemp -d)
+trap 'rm -rf "$test_dir"' EXIT
+mkdir "$test_dir/directory with spaces"
+touch "$test_dir/regular-file"
+listing=$(lsd "$test_dir")
+[[ "$listing" == *'directory with spaces/'* ]]
+[[ "$listing" != *regular-file* ]]
+listing=$(cd "$test_dir" && lsd)
+[[ "$listing" == *'directory with spaces/'* ]]

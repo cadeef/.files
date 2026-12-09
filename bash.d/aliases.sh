@@ -28,8 +28,9 @@ fi
 alias ll="ls -laF ${colorflag}"
 
 # List only directories
-# shellcheck disable=SC2139
-alias lsd='ls -lF "${colorflag}" | grep --color=never '^d''
+lsd() {
+    command ls -lF "${colorflag}" "$@" | grep --color=never '^d'
+}
 
 # Always use color output for `ls`
 # shellcheck disable=SC2139
