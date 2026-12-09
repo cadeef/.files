@@ -57,6 +57,11 @@ install() {
         [[ -d "./${dir}" ]] && rsync -ah --no-perms "./${dir}/" "${path}/"
     done
 
+    # Preserve identity before replacing the managed Git configuration.
+    # shellcheck disable=SC1091
+    source ./bash.d/git.sh
+    git_setup
+
     rsync -ah --no-perms ./dots/ "${HOME}/"
     chmod +x ./dotfiler
     cp -f ./dotfiler "${df_install_dir}/bin"
@@ -72,10 +77,6 @@ EOF
     echo "Config file (${config_file}) didn't exist, you probably want to set df_git_user and df_git_email"
 
     fi
-
-    # shellcheck disable=SC1091
-    source "${df_install_dir}/bash.d/git.sh"
-    git_setup
 
     run_scripts 'post'
 

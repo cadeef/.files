@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
-export GIT_CONFIG_GLOBAL="$test_dir/gitconfig"
+export HOME="$test_dir"
+export GIT_CONFIG_GLOBAL="$test_dir/.gitconfig"
 export GIT_CONFIG_NOSYSTEM=1
 
 df_git_email='test@example.com'
@@ -19,12 +20,22 @@ unset -f git
 [[ ! -e "$GIT_CONFIG_GLOBAL" ]]
 
 git_setup
-[[ $(git config --global user.email) == "$df_git_email" ]]
-[[ $(git config --global user.name) == "$df_git_user" ]]
+cp dots/.gitconfig "$GIT_CONFIG_GLOBAL"
+[[ $(git config --global --includes user.email) == "$df_git_email" ]]
+[[ $(git config --global --includes user.name) == "$df_git_user" ]]
 
 # Installation preserves an identity that is already configured.
 df_git_email='other@example.com'
 df_git_user='Other User'
 git_setup
-[[ $(git config --global user.email) == 'test@example.com' ]]
-[[ $(git config --global user.name) == 'Test User' ]]
+[[ $(git config --global --includes user.email) == 'test@example.com' ]]
+[[ $(git config --global --includes user.name) == 'Test User' ]]
+
+# Migrate an existing global identity before replacing the managed file.
+rm "$HOME/.gitconfig.local"
+git config --global --includes user.name 'Existing User'
+git config --global --includes user.email 'existing@example.com'
+git_setup
+cp dots/.gitconfig "$GIT_CONFIG_GLOBAL"
+[[ $(git config --global --includes user.name) == 'Existing User' ]]
+[[ $(git config --global --includes user.email) == 'existing@example.com' ]]

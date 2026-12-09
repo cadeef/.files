@@ -129,3 +129,7 @@
 # Github has swapped to using main as the default branch it's a good idea
 [init]
     defaultBranch = main
+
+# Machine-specific settings stay outside the managed configuration.
+[include]
+    path = ~/.gitconfig.local

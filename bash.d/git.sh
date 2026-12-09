@@ -1,14 +1,21 @@
 # shellcheck shell=bash
 
-# Git identity setup, called by dotfiler during installation.
-
+# Git identity setup, called before dotfiler replaces the managed configuration.
 git_setup() {
-    # $df_* are loaded by dotfiler from ${HOME}/.files/config.
-    # shellcheck disable=SC2154
-    if [[ -n ${df_git_email-} ]] && ! git config --global user.email &>/dev/null; then
-        git config --global user.email "${df_git_email}"
-    fi
-    if [[ -n ${df_git_user-} ]] && ! git config --global user.name &>/dev/null; then
-        git config --global user.name "${df_git_user}"
-    fi
+    local field value fallback
+    for field in name email; do
+        if git config --file "${HOME}/.gitconfig.local" "user.${field}" &>/dev/null; then
+            continue
+        fi
+        if [[ $field == name ]]; then
+            fallback=${df_git_user-}
+        else
+            fallback=${df_git_email-}
+        fi
+        value=$(git config --global --includes "user.${field}" || true)
+        value=${value:-$fallback}
+        if [[ -n $value ]]; then
+            git config --file "${HOME}/.gitconfig.local" "user.${field}" "$value"
+        fi
+    done
 }
