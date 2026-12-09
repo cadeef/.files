@@ -13,7 +13,7 @@ eval "$(atuin init bash)"
 eval "$(direnv hook bash)"
 
 # Fire starship
-eval "$(starship init bash)"
+eval "$(starship init bash --print-full-init)"
 
 function set_win_title(){
     echo -ne "\033]0; $(basename "$PWD") \007"
