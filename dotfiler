@@ -73,6 +73,10 @@ EOF
 
     fi
 
+    # shellcheck disable=SC1091
+    source "${df_install_dir}/bash.d/git.sh"
+    git_setup
+
     run_scripts 'post'
 
     echo -e '\nINSTALL COMPLETE\n\n'
