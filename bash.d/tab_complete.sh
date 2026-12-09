@@ -1,10 +1,5 @@
 # shellcheck shell=bash
 
-# Enable tab completion for `g` by marking it as an alias for `git`
-if type _git &> /dev/null && [ -f /usr/local/etc/bash_completion.d/git-completion.bash ]; then
-    complete -o default -o nospace -F _git g
-fi
-
 # Add tab completion for SSH hostnames based on ~/.ssh/config, ignoring wildcards
 [[ -r "${HOME}/.ssh/config" ]] && complete -o "default" -o "nospace" -W "$(grep "^Host" "${HOME}/.ssh/config" | grep -v "[?*]" | cut -d " " -f2 | tr ' ' '\n')" scp sftp ssh
 
@@ -18,7 +13,7 @@ complete -W "NSGlobalDomain" defaults
 # Only care if this happens on a laptop
 if [[ $OSFAMILY == 'Darwin' ]]; then
 
-    progs_to_complete=(brew brew-services gh git-completion.bash rg.bash)
+    progs_to_complete=(brew brew-services gh git-completion.bash rg)
 
     # Disable auto-loading from complete.d
     export BASH_COMPLETION_DIR="duh"
@@ -35,4 +30,9 @@ if [[ $OSFAMILY == 'Darwin' ]]; then
 
     done
 
+fi
+
+# Register the alias after Git's completion helpers have loaded.
+if type __git_complete &> /dev/null; then
+    __git_complete g git
 fi
