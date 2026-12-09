@@ -50,7 +50,7 @@ install() {
     )
 
     for dir in {bin,state,bash.d}; do
-        path="$df_install_dir/$dir"
+        path="$install_dir/$dir"
         [[ -d ${path} ]] || mkdir -v -p "${path}"
         [[ -d "./${dir}" ]] && rsync -ah --no-perms "./${dir}/" "${path}/"
     done
@@ -62,12 +62,12 @@ install() {
 
     rsync -ah --no-perms ./dots/ "${HOME}/"
     chmod +x ./dotfiler
-    cp -f ./dotfiler "${df_install_dir}/bin"
+    cp -f ./dotfiler "${install_dir}/bin"
 
-    config_file="${df_install_dir}/config"
+    config_file="${install_dir}/config"
     if [[ ! -f ${config_file} ]]; then
-        printf 'df_install_dir=%q\ndf_repo_url=%q\ndf_repo_ref=%q\n' \
-            "$df_install_dir" "$df_repo_url" "$df_repo_ref" > "$config_file"
+        printf 'df_repo_url=%q\ndf_repo_ref=%q\n' \
+            "$df_repo_url" "$df_repo_ref" > "$config_file"
 
     echo "Config file (${config_file}) didn't exist, you probably want to set df_git_user and df_git_email"
 
@@ -83,7 +83,6 @@ load_config() {
     # shellcheck disable=SC1091
     [[ -r "${install_dir}/config" ]] && source "${install_dir}/config"
 
-    df_install_dir=${df_install_dir:-${install_dir}}
     df_src_dir=${df_src_dir:-${src_dir}}
     df_repo_url=${df_repo_url:-${repo_url}}
     df_repo_ref=${df_repo_ref:-${repo_ref}}

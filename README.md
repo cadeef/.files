@@ -13,3 +13,5 @@ run `source ~/.bash_profile` to reload the current shell.
 
 Configuration updates do not install or upgrade software. Install tools separately
 from the checkout with `bash scripts/install-tools.sh`.
+
+The installation directory is always `~/.files`; `df_install_dir` is no longer used.

@@ -21,6 +21,7 @@ git -C "$fixture" init -q
 git -C "$fixture" add .
 git -C "$fixture" -c core.hooksPath=/dev/null -c user.name=Fixture \
     -c user.email=fixture@example.com commit -qm fixture
+export df_install_dir="$test_dir/unsupported-location"
 export df_repo_url="$fixture"
 export df_repo_ref
 df_repo_ref=$(git -C "$fixture" rev-parse HEAD)
@@ -30,6 +31,8 @@ bash "$repo_dir/dotfiler" --force
 [[ -f "$HOME/.bash_profile" && ! -L "$HOME/.bash_profile" ]]
 [[ -f "$HOME/.files/bash.d/functions.sh" ]]
 [[ -x "$HOME/.files/bin/dotfiler" ]]
+[[ ! -e "$df_install_dir" ]]
+if grep -q df_install_dir "$HOME/.files/config"; then exit 1; fi
 [[ $(git config --global --includes user.name) == 'Existing User' ]]
 [[ $(git config --global --includes user.email) == 'existing@example.com' ]]
 # A second remote installation must preserve local settings too.
