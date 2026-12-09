@@ -4,7 +4,14 @@
 export EDITOR='vim'
 
 # Enlightened paths for cd
-export CDPATH=".:${HOME}/code:${CDPATH}"
+for path in "${HOME}/code" .; do
+    case ":${CDPATH-}:" in
+        *":$path:"*) ;;
+        *) CDPATH="$path${CDPATH+:$CDPATH}" ;;
+    esac
+done
+export CDPATH
+unset path
 
 # Larger bash history
 export HISTSIZE=32768

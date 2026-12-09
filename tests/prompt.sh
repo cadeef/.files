@@ -11,9 +11,9 @@ export TERM=xterm-256color
 
 # Keep this test independent of history, direnv, and terminal integrations.
 # shellcheck disable=SC2329
-atuin() { :; }
+atuin() { printf '%s\n' 'precmd_functions+=(test_atuin_hook)'; }
 # shellcheck disable=SC2329
-direnv() { :; }
+direnv() { printf '%s\n' 'precmd_functions+=(test_direnv_hook)'; }
 preexec_functions=()
 precmd_functions=()
 # shellcheck disable=SC1091

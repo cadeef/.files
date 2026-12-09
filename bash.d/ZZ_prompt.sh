@@ -7,10 +7,16 @@ if [[ -f "${HOME}/.iterm2_shell_integration.bash" ]]; then
 fi
 
 # Initialize atuin
-eval "$(atuin init bash)"
+if [[ -z ${_dotfiles_atuin_loaded-} ]] && command -v atuin &>/dev/null; then
+    eval "$(atuin init bash)"
+    _dotfiles_atuin_loaded=1
+fi
 
 # Fire direnv
-eval "$(direnv hook bash)"
+if [[ -z ${_dotfiles_direnv_loaded-} ]] && command -v direnv &>/dev/null; then
+    eval "$(direnv hook bash)"
+    _dotfiles_direnv_loaded=1
+fi
 
 # Fire starship
 if ! declare -F starship_precmd &> /dev/null; then
