@@ -4,10 +4,28 @@ set -e
 cd "$(dirname "$0")/.."
 
 export OSFAMILY=Darwin
+PS1='test> '
 # shellcheck disable=SC1091
 source bash.d/tab_complete.sh
 
+[[ $(complete -p g) == *'-F _dotfiles_load_completions'* ]]
+if declare -F __git_wrap__git_main >/dev/null || declare -F _rg >/dev/null; then
+    echo 'Completions loaded before their first use' >&2
+    exit 1
+fi
+if _dotfiles_load_completions; then
+    echo 'Expected Bash completion retry status' >&2
+    exit 1
+else
+    [[ $? -eq 124 ]]
+fi
+
 complete -p git g rg >/dev/null
+# Reloading the profile must preserve the real completion handlers.
+# shellcheck disable=SC1091
+source bash.d/tab_complete.sh
+[[ $(complete -p g) == *'-F __git_wrap__git_main'* ]]
+
 COMP_WORDS=(g che)
 COMP_CWORD=1
 COMP_LINE='g che'

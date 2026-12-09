@@ -7,32 +7,32 @@
 # You could just use `-g` instead, but I like being explicit
 complete -W "NSGlobalDomain" defaults
 
-# Loading completion files for all programs installed by brew takes forever and I really only care about
-# completions for a few programs, only load those. Yes, this could be way prettier. Meh.
+# Load the selected Homebrew completions on their first use.
+if [[ $OSFAMILY == 'Darwin' && -z ${_dotfiles_completions_loaded-} ]]; then
+    _dotfiles_load_completions() {
+        local prog
+        complete -r brew gh git gitk g rg
 
-# Only care if this happens on a laptop
-if [[ $OSFAMILY == 'Darwin' ]]; then
+        # Disable auto-loading from completion directories.
+        export BASH_COMPLETION_DIR="duh"
+        export BASH_COMPLETION_COMPAT_DIR="$BASH_COMPLETION_DIR"
 
-    progs_to_complete=(brew brew-services gh git-completion.bash rg)
+        # shellcheck disable=SC1091
+        [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
 
-    # Disable auto-loading from complete.d
-    export BASH_COMPLETION_DIR="duh"
-    export BASH_COMPLETION_COMPAT_DIR="$BASH_COMPLETION_DIR"
+        for prog in brew brew-services gh git-completion.bash rg; do
+            # shellcheck disable=SC1090
+            [[ -r "/opt/homebrew/etc/bash_completion.d/${prog}" ]] && . "/opt/homebrew/etc/bash_completion.d/${prog}"
+        done
 
-    # Load up helper functions
-    # shellcheck disable=SC1091
-    [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] && . "/opt/homebrew/etc/profile.d/bash_completion.sh"
-
-    # Load
-    for prog in "${progs_to_complete[@]}"; do
-        # shellcheck disable=SC1090
-        [[ -r "/opt/homebrew/etc/bash_completion.d/${prog}" ]] && . "/opt/homebrew/etc/bash_completion.d/${prog}"
-
-    done
-
-fi
-
-# Register the alias after Git's completion helpers have loaded.
-if type __git_complete &> /dev/null; then
+        if type __git_complete &> /dev/null; then
+            __git_complete g git
+        fi
+        _dotfiles_completions_loaded=1
+        # Ask Bash to retry this completion using the newly installed handler.
+        return 124
+    }
+    complete -o bashdefault -o default -F _dotfiles_load_completions brew gh git gitk g rg
+elif type __git_complete &> /dev/null; then
     __git_complete g git
 fi
