@@ -80,10 +80,6 @@ EOF
     run_scripts 'post'
 
     echo -e '\nINSTALL COMPLETE\n\n'
-
-    # Don't bother following to .bash_profile, it gets checked elsewhere
-    # shellcheck disable=SC1091
-    source "${HOME}/.bash_profile"
 }
 
 load_config() {

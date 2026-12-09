@@ -4,6 +4,13 @@ _wants_help() {
     [[ ${1:-} == "-h" || ${1:-} == "--help" ]]
 }
 
+# Reload in the calling shell only after the installer succeeds.
+dotfiler() {
+    command dotfiler "$@" || return
+    # shellcheck disable=SC1091
+    source "${HOME}/.bash_profile"
+}
+
 # Create a new directory and enter it
 mkd() {
     if _wants_help "${1:-}"; then
