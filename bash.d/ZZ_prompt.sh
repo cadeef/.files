@@ -16,7 +16,8 @@ eval "$(direnv hook bash)"
 eval "$(starship init bash --print-full-init)"
 
 function set_win_title(){
-    echo -ne "\033]0; $(basename "$PWD") \007"
+    local title=${PWD##*/}
+    printf '\033]0; %s \007' "${title:-/}"
 }
 # shellcheck disable=SC2034
 starship_precmd_user_func="set_win_title"
