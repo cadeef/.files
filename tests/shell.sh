@@ -31,3 +31,11 @@ listing=$(lsd "$test_dir")
 [[ "$listing" != *regular-file* ]]
 listing=$(cd "$test_dir" && lsd)
 [[ "$listing" == *'directory with spaces/'* ]]
+
+# Exercise the capture pipeline without sudo or live network traffic.
+sudo() {
+    [[ "$*" == 'tcpdump -n -s 0 -A -l tcp port 80' ]] || return 1
+    printf '%s\n' '...GET /example HTTP/1.1' 'Host: example.com' '...POST /submit HTTP/1.0'
+}
+requests=$(eval "${BASH_ALIASES[sniff]}")
+[[ "$requests" == $'GET /example HTTP/1.1\nPOST /submit HTTP/1.0' ]]
