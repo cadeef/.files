@@ -44,8 +44,6 @@ install() {
 
     get_source
 
-    run_scripts 'pre'
-
     cd "${df_src_dir}" || (
         echo "FATAL: Could not change to ${df_src_dir}"
         exit 5
@@ -68,17 +66,15 @@ install() {
 
     config_file="${df_install_dir}/config"
     if [[ ! -f ${config_file} ]]; then
-        cat << EOF > "${config_file}"
-df_install_dir=${df_install_dir}
-df_repo_url=${df_repo_url}
-df_repo_ref=${df_repo_ref}
-EOF
+        printf 'df_install_dir=%q\ndf_repo_url=%q\ndf_repo_ref=%q\n' \
+            "$df_install_dir" "$df_repo_url" "$df_repo_ref" > "$config_file"
 
     echo "Config file (${config_file}) didn't exist, you probably want to set df_git_user and df_git_email"
 
     fi
 
-    run_scripts 'post'
+    bash "${df_src_dir}/scripts/post_50-bincreate.sh"
+    bash "${df_src_dir}/scripts/post_50-symlinks.sh"
 
     echo -e '\nINSTALL COMPLETE\n\n'
 }
@@ -91,27 +87,6 @@ load_config() {
     df_src_dir=${df_src_dir:-${src_dir}}
     df_repo_url=${df_repo_url:-${repo_url}}
     df_repo_ref=${df_repo_ref:-${repo_ref}}
-}
-
-run_scripts() {
-    local prefix=${1:-none}
-    local script
-
-    case ${prefix} in
-        pre|post)
-            ;;
-        *)
-            echo "run_scripts only accepts pre or post"
-            exit 1
-            ;;
-    esac
-
-    for script in "${df_src_dir}/scripts/${prefix}"_*.sh; do
-        if [[ -r ${script} ]]; then
-            echo "Running ${script}"
-            bash "${script}"
-        fi
-    done
 }
 
 main "$@"

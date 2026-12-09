@@ -10,3 +10,6 @@ that same shell. To enable this in an already open shell, first run
 
 Running the executable directly (`./dotfiler`) only installs the files; afterward,
 run `source ~/.bash_profile` to reload the current shell.
+
+Configuration updates do not install or upgrade software. Install tools separately
+from the checkout with `bash scripts/install-tools.sh`.
