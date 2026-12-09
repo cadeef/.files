@@ -13,7 +13,9 @@ eval "$(atuin init bash)"
 eval "$(direnv hook bash)"
 
 # Fire starship
-eval "$(starship init bash --print-full-init)"
+if ! declare -F starship_precmd &> /dev/null; then
+    eval "$(starship init bash --print-full-init)"
+fi
 
 function set_win_title(){
     local title=${PWD##*/}

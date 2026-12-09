@@ -14,10 +14,22 @@ export TERM=xterm-256color
 atuin() { :; }
 # shellcheck disable=SC2329
 direnv() { :; }
+preexec_functions=()
+precmd_functions=()
 # shellcheck disable=SC1091
 source bash.d/00_bash-preexec.sh
 # shellcheck disable=SC1091
 source bash.d/ZZ_prompt.sh
+
+declare -F starship_precmd >/dev/null
+expected_preexec=$(declare -p preexec_functions)
+expected_precmd=$(declare -p precmd_functions)
+# shellcheck disable=SC1091
+source bash.d/00_bash-preexec.sh
+# shellcheck disable=SC1091
+source bash.d/ZZ_prompt.sh
+[[ $(declare -p preexec_functions) == "$expected_preexec" ]]
+[[ $(declare -p precmd_functions) == "$expected_precmd" ]]
 
 [[ $(PWD=/ set_win_title) == $'\033]0; / \007' ]]
 [[ $(PWD='/tmp/directory with spaces' set_win_title) == $'\033]0; directory with spaces \007' ]]
