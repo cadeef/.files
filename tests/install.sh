@@ -13,7 +13,11 @@ mkdir -p "$HOME" "$test_dir/remote repo"
 fixture="$test_dir/remote repo"
 cp -R dotfiler dots bash.d scripts "$fixture/"
 # Exercise remote copying without installing tools or changing system links.
-printf 'exit 99\n' > "$fixture/scripts/install-tools.sh"
+export TOOL_LOG="$test_dir/tool-installs"
+cat > "$fixture/scripts/install-tools.sh" <<'STUB'
+printf 'installed\n' >> "$TOOL_LOG"
+exit "${TOOL_INSTALL_STATUS:-0}"
+STUB
 for script in post_50-bincreate.sh post_50-symlinks.sh; do
     printf ':\n' > "$fixture/scripts/$script"
 done
@@ -28,6 +32,7 @@ df_repo_ref=$(git -C "$fixture" rev-parse HEAD)
 git config --global user.name 'Existing User'
 git config --global user.email 'existing@example.com'
 bash "$repo_dir/dotfiler" --force
+[[ $(cat "$TOOL_LOG") == installed ]]
 [[ -f "$HOME/.bash_profile" && ! -L "$HOME/.bash_profile" ]]
 [[ -f "$HOME/.files/bash.d/functions.sh" ]]
 [[ -x "$HOME/.files/bin/dotfiler" ]]
@@ -39,3 +44,14 @@ if grep -q df_install_dir "$HOME/.files/config"; then exit 1; fi
 git config --file "$HOME/.gitconfig.local" user.name 'Local User'
 bash "$HOME/.files/bin/dotfiler" --force
 [[ $(git config --global --includes user.name) == 'Local User' ]]
+[[ $(cat "$TOOL_LOG") == $'installed\ninstalled' ]]
+
+# Provisioning failures must fail the installer rather than report completion.
+export TOOL_INSTALL_STATUS=42
+if output=$(bash "$HOME/.files/bin/dotfiler" --force 2>&1); then
+    echo 'Expected tool installation failure' >&2
+    exit 1
+else
+    [[ $? -eq 42 ]]
+fi
+[[ $output != *'INSTALL COMPLETE'* ]]

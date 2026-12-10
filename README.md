@@ -6,7 +6,8 @@ Snag anything you find useful.
 ## Install and update
 
 From a checkout, run `bash ./dotfiler`. The installer clones the configured remote
-and copies its files into your home directory and `~/.files`. Unpushed checkout
+and copies its files into your home directory and `~/.files`, then installs tools.
+Unpushed checkout
 changes are not installed. Existing managed files are overwritten; review or back
 up local changes first. Files removed from the remote are not automatically removed
 from an existing installation.
@@ -15,7 +16,7 @@ From a configured Bash shell, run `dotfiler` to install and reload settings in t
 same shell. To enable the wrapper in an already open shell, first run
 `source ~/.files/bash.d/functions.sh`.
 
-Running the executable directly (`./dotfiler`) only installs files. Afterward, run
+Running the executable directly (`./dotfiler`) installs files and tools. Afterward, run
 `source ~/.bash_profile` to reload the current shell, or `reload` for a fresh login
 shell. `--force` skips the installer's confirmation prompt.
 
@@ -41,15 +42,13 @@ branch in `~/.files/config` before running `dotfiler`.
 
 ## Tools and platforms
 
-Configuration updates do not install or upgrade software. From a checkout, run:
-
-```sh
-bash scripts/install-tools.sh
-```
-
-This installs Homebrew if needed, applies the terminal Brewfile, applies the dev
-Brewfile on macOS, and installs the listed uv tools. The private `chief` repository
+Every `dotfiler` run installs tools as part of the same workflow. It installs
+Homebrew if needed, applies the terminal Brewfile, applies the dev Brewfile on
+macOS, and installs or upgrades the listed uv tools. The private `chief` repository
 and private Homebrew tap require GitHub SSH access.
+
+`scripts/install-tools.sh` is an internal helper called by `dotfiler`; no separate
+command is required.
 
 The primary setup assumes macOS with Homebrew at `/opt/homebrew` and Homebrew Bash.
 Linux paths and WSL helpers exist, but they are not a fully verified cross-platform
@@ -60,7 +59,7 @@ bootstrap. macOS's system Bash does not support all the configured shell options
 - `dots/`: files copied into the home directory, including both Brewfiles.
 - `bash.d/`: sourced in filename order by `.bash_profile`; path and prompt files
   use names that control their loading order.
-- `scripts/`: separate tool provisioning and explicit post-install helpers.
+- `scripts/`: tool installation and other helpers called explicitly by `dotfiler`.
 - `tests/`: shell regression checks using temporary settings and stubbed tools.
 - `misc/`: fonts, iTerm2 color presets, and Sublime settings for manual installation.
 

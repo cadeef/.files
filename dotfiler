@@ -73,6 +73,7 @@ install() {
 
     fi
 
+    bash "${df_src_dir}/scripts/install-tools.sh"
     bash "${df_src_dir}/scripts/post_50-bincreate.sh"
     bash "${df_src_dir}/scripts/post_50-symlinks.sh"
 
