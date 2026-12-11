@@ -21,6 +21,8 @@ source bash.d/00_bash-preexec.sh
 # shellcheck disable=SC1091
 source bash.d/ZZ_prompt.sh
 
+# Use Starship's real initialization. A profile reload should leave both
+# Bash hook arrays exactly as they were after the first load.
 declare -F starship_precmd >/dev/null
 expected_preexec=$(declare -p preexec_functions)
 expected_precmd=$(declare -p precmd_functions)
@@ -31,6 +33,8 @@ source bash.d/ZZ_prompt.sh
 [[ $(declare -p preexec_functions) == "$expected_preexec" ]]
 [[ $(declare -p precmd_functions) == "$expected_precmd" ]]
 
+# Check the full terminal title sequence, including ESC and BEL. Root has an
+# explicit title, and spaces, percent signs, and backslashes stay literal.
 [[ $(PWD=/ set_win_title) == $'\033]0; / \007' ]]
 [[ $(PWD='/tmp/directory with spaces' set_win_title) == $'\033]0; directory with spaces \007' ]]
 [[ $(PWD='/tmp/100%' set_win_title) == $'\033]0; 100% \007' ]]

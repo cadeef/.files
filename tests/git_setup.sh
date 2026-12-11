@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
+# Give git_setup an empty global config and ignore the host's system config.
 export GIT_CONFIG_GLOBAL="$test_dir/gitconfig"
 export GIT_CONFIG_NOSYSTEM=1
 
@@ -18,6 +19,7 @@ source bash.d/git.sh
 unset -f git
 [[ ! -e "$GIT_CONFIG_GLOBAL" ]]
 
+# Calling the setup explicitly writes both identity values to the global config.
 git_setup
 [[ $(git config --global user.email) == "$df_git_email" ]]
 [[ $(git config --global user.name) == "$df_git_user" ]]
