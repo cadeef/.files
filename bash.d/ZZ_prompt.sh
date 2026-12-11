@@ -23,3 +23,9 @@ function set_win_title(){
 }
 # shellcheck disable=SC2034
 starship_precmd_user_func="set_win_title"
+
+# Arm bash-preexec after the first prompt's hooks, including iTerm2's.
+if [[ -n ${__bp_install_string:-} && ${PROMPT_COMMAND:-} == *"$__bp_install_string"* ]]; then
+    PROMPT_COMMAND=${PROMPT_COMMAND/"$__bp_install_string"/:}
+    PROMPT_COMMAND+=$'\n'$__bp_install_string
+fi
