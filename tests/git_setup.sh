@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 
 test_dir=$(mktemp -d)
 trap 'rm -rf "$test_dir"' EXIT
+# Isolate both Git configuration files and ignore the host's system config.
 export HOME="$test_dir"
 export GIT_CONFIG_GLOBAL="$test_dir/.gitconfig"
 export GIT_CONFIG_NOSYSTEM=1
@@ -19,6 +20,7 @@ source bash.d/git.sh
 unset -f git
 [[ ! -e "$GIT_CONFIG_GLOBAL" ]]
 
+# Setup saves the identity locally before installation replaces the managed config.
 git_setup
 cp dots/.gitconfig "$GIT_CONFIG_GLOBAL"
 [[ $(git config --global --includes user.email) == "$df_git_email" ]]
