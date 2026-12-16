@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case $#:$* in
+    0:) dry_run=false ;;
+    1:--dry-run) dry_run=true ;;
+    1:--help) printf 'Usage: git dm [--dry-run]\n'; exit 0 ;;
+    *) printf 'Usage: git dm [--dry-run]\n' >&2; exit 2 ;;
+esac
+
+origin_url=$(git remote get-url origin)
+remote_refs=$(git ls-remote --symref origin HEAD 'refs/heads/*')
+default_ref=$(awk '$1 == "ref:" && $3 == "HEAD" { print $2 }' <<< "$remote_refs")
+default_tip=$(awk '$2 == "HEAD" { print $1 }' <<< "$remote_refs")
+if [[ $default_ref != refs/heads/* || -z $default_tip ]]; then
+    printf 'Could not resolve the default branch on origin.\n' >&2
+    exit 1
+fi
+default_branch=${default_ref#refs/heads/}
+
+# Fetch the advertised tip without updating local branches or tracking refs.
+git fetch --no-tags --no-write-fetch-head --refmap= origin "$default_tip"
+
+github_repo=''
+case $origin_url in
+    https://github.com/*|http://github.com/*|git://github.com/*) github_repo=${origin_url#*://github.com/} ;;
+    git@github.com:*) github_repo=${origin_url#git@github.com:} ;;
+    ssh://git@github.com/*) github_repo=${origin_url#ssh://git@github.com/} ;;
+esac
+github_repo=${github_repo%/}
+github_repo=${github_repo%.git}
+
+branches=$(git for-each-ref --format='%(refname:lstrip=2) %(objectname) %(if)%(worktreepath)%(then)checked-out%(end)' refs/heads)
+candidates=()
+while read -r branch tip status; do
+    case $branch in
+        ''|main|master|"$default_branch") continue ;;
+    esac
+    [[ -z $status ]] || continue
+
+    remote_tip=$(awk -v ref="refs/heads/$branch" '$2 == ref { print $1 }' <<< "$remote_refs")
+    if [[ -n $remote_tip && $remote_tip != "$tip" ]] &&
+        ! git merge-base --is-ancestor "$remote_tip" "$default_tip" 2>/dev/null; then
+        printf 'Keeping %s (different, unmerged tip on origin)\n' "$branch"
+        continue
+    fi
+
+    merged=false
+    if [[ -n $github_repo ]]; then
+        # The head filter limits results to this owner and branch. Check the head repo
+        # too, and require both the exact PR tip and its merge in the current base.
+        prs=$(gh api --hostname github.com "repos/$github_repo/pulls" --method GET --paginate \
+            -f state=all -f "head=${github_repo%%/*}:$branch" \
+            --jq '.[] | select(.head.repo != null) |
+                [.head.repo.full_name, .state, .head.sha, .base.ref,
+                 (if .merged_at then .merge_commit_sha else "-" end)] | @tsv')
+        while IFS=$'\t' read -r repo state head base merge; do
+            [[ ${repo,,} == "${github_repo,,}" ]] || continue
+            if [[ $state == open ]]; then
+                printf 'Keeping %s (open pull request)\n' "$branch"
+                continue 2
+            fi
+            if [[ $head == "$tip" && $base == "$default_branch" && -n $merge && $merge != - ]] &&
+                git merge-base --is-ancestor "$merge" "$default_tip" 2>/dev/null; then
+                merged=true
+            fi
+        done <<< "$prs"
+    fi
+
+    if $merged || git merge-base --is-ancestor "$tip" "$default_tip"; then
+        candidates+=("$branch $tip")
+    fi
+done <<< "$branches"
+
+if (( ${#candidates[@]} == 0 )); then
+    printf 'No merged local branches to delete.\n'
+    exit 0
+fi
+
+status=0
+for candidate in "${candidates[@]}"; do
+    read -r branch tip <<< "$candidate"
+    if $dry_run; then
+        printf 'Would delete %s\n' "$branch"
+    elif [[ $(git rev-parse --verify "refs/heads/$branch" 2>/dev/null) != "$tip" ]]; then
+        printf 'Keeping %s (local branch changed during cleanup)\n' "$branch"
+        status=1
+    else
+        # Git also refuses deletion if a worktree checked out the branch during the scan.
+        git branch -D -- "$branch" || status=1
+    fi
+done
+exit "$status"

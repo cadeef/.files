@@ -43,8 +43,8 @@
     fc = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short -S$1; }; f"
     # Find commits by commit message
     fm = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short --grep=$1; }; f"
-    # Remove branches that have already been merged with master (and avoid blowing away master)
-    dm = "!f() { git branch --merged | grep -Ev '^\\*|([[:space:]]+master|main$)' | xargs -n 1 git branch -d; }; f"
+    # Clean up local branches merged into origin's default branch. Use --dry-run to preview.
+    dm = !"bash \"$HOME/.files/bin/git-delete-merged\""
     # Copy current branch to clipboard (MacOS); stolen from https://github.com/holman/dotfiles/blob/master/bin/git-copy-branch-name
     cbn = "!f() { git rev-parse --abbrev-ref HEAD | tr -d "\\n" | tr -d ' ' | pbcopy; }; f"
 

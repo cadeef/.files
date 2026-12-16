@@ -63,6 +63,15 @@ bootstrap. macOS's system Bash does not support all the configured shell options
 - `tests/`: shell regression checks using temporary settings and stubbed tools.
 - `misc/`: fonts, iTerm2 color presets, and Sublime settings for manual installation.
 
+## Git branch cleanup
+
+Run `git dm --dry-run` to preview cleanup or `git dm` to delete merged local
+branches. It checks the current default branch and branch tips on `origin`.
+For a GitHub.com `origin`, it uses the authenticated `gh` CLI to check pull
+requests in that repository, including squash and rebase merges. An open pull
+request or a different, unmerged tip on `origin` keeps the local branch.
+A failed remote or GitHub check stops cleanup before any deletion.
+
 ## Checks
 
 Run all tests from a checkout:
