@@ -55,7 +55,7 @@ set -eu
 [[ $1 == api && $4 == repos/test/dm/pulls ]] || exit 2
 case " $* " in
     *' head=test:squash-pr '*)
-        printf 'test/dm\tclosed\t%s\ttrunk\t%s\n' "$feature_tip" "$merge_tip" ;;
+        printf 'Test/DM\tclosed\t%s\ttrunk\t%s\n' "$feature_tip" "$merge_tip" ;;
     *' head=test:updated-after-pr '*)
         printf 'test/dm\tclosed\t%s\ttrunk\t%s\n' "$feature_tip" "$merge_tip" ;;
     *' head=test:open-pr '*)
@@ -63,7 +63,13 @@ case " $* " in
 esac
 [[ $* != *"head=test:${fail_branch:-none} "* ]]
 EOF
-chmod +x "$sandbox/stubs/"{git,gh}
+
+# A Git alias can pick up macOS's Bash 3.2 even when the test runner uses Homebrew Bash.
+cat > "$sandbox/stubs/bash" <<'EOF'
+#!/bin/sh
+exec /bin/bash "$@"
+EOF
+chmod +x "$sandbox/stubs/"{git,gh,bash}
 export PATH="$sandbox/stubs:$PATH"
 # Git prepends its exec path for aliases, so keep the stub ahead of the real git there.
 export GIT_EXEC_PATH="$sandbox/stubs"

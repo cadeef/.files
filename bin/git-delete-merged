@@ -55,7 +55,7 @@ while read -r branch tip status; do
                 [.head.repo.full_name, .state, .head.sha, .base.ref,
                  (if .merged_at then .merge_commit_sha else "-" end)] | @tsv')
         while IFS=$'\t' read -r repo state head base merge; do
-            [[ ${repo,,} == "${github_repo,,}" ]] || continue
+            LC_ALL=C grep -Fixq -- "$github_repo" <<< "$repo" || continue
             if [[ $state == open ]]; then
                 printf 'Keeping %s (open pull request)\n' "$branch"
                 continue 2
