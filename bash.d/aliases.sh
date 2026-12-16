@@ -49,6 +49,10 @@ alias week='date +%V'
 # GREP_OPTIONS deprecated, use alias instead
 alias grep='grep --color=auto'
 
+# Search dotfiles while skipping Git metadata
+alias fd='fd --hidden --exclude .git'
+alias rg='rg --hidden --glob "!.git"'
+
 # IP addresses
 alias pubip="dig +short myip.opendns.com @resolver1.opendns.com"
 alias localip="ipconfig getifaddr en0"
