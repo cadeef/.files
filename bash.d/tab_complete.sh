@@ -36,3 +36,7 @@ if [[ $OSFAMILY == 'Darwin' && -z ${_dotfiles_completions_loaded-} ]]; then
 elif type __git_complete &> /dev/null; then
     __git_complete g git
 fi
+
+# Load just's on-demand expansion
+# shellcheck source=/dev/null
+source <(just --completions bash)
