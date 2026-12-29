@@ -50,3 +50,6 @@ export HOMEBREW_CASK_OPTS='--appdir=/Applications'
 
 # Set Poetry's venv to ./.venv
 export POETRY_VIRTUALENVS_IN_PROJECT="true"
+
+# Enable biometric unlock for the 1Password CLI
+export OP_BIOMETRIC_UNLOCK_ENABLED=true
